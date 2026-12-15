@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Language of Love</title>
+<meta name="claude:search" content="A cinematic 3D rose built from the words ‘I love you’ in 117 languages, 22,186 text sprites in total. It plays a 25 second animation: bud, stem, bloom, quote. Styled like a code-editor screen recording with a typing JSON panel. Similar to a Three.js generative art piece.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050507;--panel:#0b0b10;--line:#1c1c26;--tx:#f3f1f5;--mut:#7d7a8a;--pink:#ff6fae;--mint:#6dffb4;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px 'Space Grotesk',system-ui,sans-serif}
+.app{max-width:1180px;margin:0 auto;padding:16px;display:grid;gap:18px}
+@media(min-width:900px){.app{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center;min-height:100vh}.win{min-height:80vh!important}}
+.win{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;min-height:68vh}
+.bar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);font-size:12px;color:var(--mut)}
+.dot{width:11px;height:11px;border-radius:50%}
+.bar b{flex:1;text-align:center;color:#cfcbd8;font-weight:600}
+.bar button{background:none;border:1px solid var(--line);color:var(--mut);border-radius:6px;padding:2px 8px;font:inherit;cursor:pointer}
+.bar button:hover{color:var(--tx)}
+#stage{position:relative;flex:1;min-height:0;overflow:hidden}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.glow{position:absolute;inset:0;background:radial-gradient(circle at 50% 38%,rgba(255,60,130,.5),transparent 55%);opacity:0;pointer-events:none}
+.vig{position:absolute;inset:0;background:radial-gradient(circle,transparent 55%,rgba(0,0,0,.65));pointer-events:none}
+.hud{position:absolute;left:16px;top:12px;pointer-events:none;text-shadow:0 0 10px #000,0 0 4px #000}
+.hud small{display:block;color:var(--mut);font-size:11px;margin-top:8px}
+.hud strong{font-size:26px;font-weight:600;letter-spacing:-.5px}
+.hud em{font-style:normal;color:var(--mut);font-size:13px;margin-left:6px}
+.quote{position:absolute;left:0;right:0;bottom:0;text-align:center;padding:48px 24px 18px;background:linear-gradient(transparent,rgba(5,5,7,.92) 55%);font:italic 500 clamp(17px,2.4vw,24px)/1.35 'Cormorant Garamond',Georgia,serif;color:#e9dfe6;opacity:0;pointer-events:none;text-shadow:0 2px 16px #000}
+.pills{display:flex;align-items:center;gap:14px;padding:10px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--mut);position:relative}
+.pills span{display:flex;align-items:center;gap:6px;transition:color .4s}
+.pills span i{width:7px;height:7px;border-radius:50%;background:#33333f;transition:background .4s}
+.pills span.on{color:var(--tx)}.pills span.on i{background:var(--pink)}
+.pills .t{margin-left:auto;font-family:'JetBrains Mono',monospace}
+.prog{position:absolute;left:0;top:-1px;height:2px;background:var(--pink);width:0}
+.side{display:flex;flex-direction:column;gap:18px}
+h1{margin:0;text-align:center;font-size:clamp(20px,2.6vw,28px);line-height:1.25;font-weight:600;letter-spacing:-.3px}
+.code{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12.5px}
+.tabs{display:flex;border-bottom:1px solid var(--line);color:var(--mut);font-size:12px}
+.tabs div{padding:9px 14px;border-right:1px solid var(--line)}.tabs .a{color:var(--tx);box-shadow:inset 0 -2px var(--pink)}
+.code pre{margin:0;padding:12px 14px;height:218px;overflow:hidden;line-height:1.65;white-space:pre-wrap;display:flex;flex-direction:column;justify-content:flex-end}
+.ln{color:#4b4a58;display:inline-block;width:3ch;margin-right:12px;text-align:right}
+.k{color:#8ab4ff}.s{color:#f6b98b}.c{color:#6b8a73;font-style:italic}
+.caret{display:inline-block;width:7px;height:14px;background:var(--tx);vertical-align:-2px;animation:b 1s steps(1) infinite}
+@keyframes b{50%{opacity:0}}
+.st{padding:6px 14px;border-top:1px solid var(--line);color:var(--mut);font-size:11px;display:flex;gap:14px}
+.st i{color:var(--mint);font-style:normal}
+.url{color:#5a5868;font-family:'JetBrains Mono',monospace;font-size:11px}.tabs div[data-t]{cursor:pointer}.tabs div[data-t]:hover{color:var(--tx)}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.facts div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 6px;text-align:center}
+.facts b{display:block;font-size:clamp(15px,1.9vw,20px);color:var(--pink);font-weight:600}.facts span{color:var(--mut);font-size:11px}
+.about{margin:0;color:var(--mut);font-size:13px;line-height:1.6;text-align:center}
+.me{display:flex;flex-direction:column;align-items:center;gap:10px;padding:4px 0 8px;text-align:center}
+.me strong{font-size:clamp(20px,2.4vw,26px);font-weight:600;letter-spacing:.14em;background:linear-gradient(90deg,#ff9ccb,#ff6fae 50%,#6dffb4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.me a{display:flex;align-items:center;gap:10px;color:var(--tx);text-decoration:none;font:13px 'JetBrains Mono',ui-monospace,monospace;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 16px;transition:border-color .3s,color .3s}
+.me a small{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+.me a:hover{border-color:var(--pink);color:var(--pink)}
+#intro{position:fixed;inset:0;z-index:99;background:#050507;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px;cursor:pointer;transition:opacity .6s ease,visibility .6s}
+#intro.out{opacity:0;visibility:hidden}
+#intro .nm{display:flex;gap:.04em;font:600 clamp(28px,7vw,76px)/1 'Space Grotesk',system-ui,sans-serif;letter-spacing:.14em}
+#intro .nm span{display:inline-block;opacity:0;transform:translateY(30px) scale(.7);filter:blur(14px);animation:li .6s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--i)*.035s + .1s);text-shadow:0 0 28px currentColor}
+#intro .nm .sp{width:.5em}
+@keyframes li{to{opacity:1;transform:none;filter:blur(0)}}
+#intro .rule{height:2px;width:min(46vw,420px);background:linear-gradient(90deg,transparent,#ff6fae,#6dffb4,transparent);transform:scaleX(0);animation:ru .7s .6s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes ru{to{transform:scaleX(1)}}
+#intro p{margin:0;opacity:0;color:var(--mut);font:italic 500 clamp(16px,2.4vw,24px) 'Cormorant Garamond',Georgia,serif;animation:fi .6s 1s forwards}
+@keyframes fi{to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#intro .nm span,#intro .rule,#intro p{animation-duration:.01s;animation-delay:0s}}
+</style>
+</head>
+<body>
+<div id="intro"><div class="nm" id="nm" aria-label="PARMAR HETVIK"></div><div class="rule"></div><p>presents &nbsp;Language of Love</p></div>
+<script>
+window.__intro=new Promise(function(res){
+  var T="PARMAR HETVIK",h=document.getElementById('nm'),a=[255,156,203],b=[109,255,180];
+  T.split('').forEach(function(c,i){var e=document.createElement('span'),k=i/(T.length-1);
+    if(c===' ')e.className='sp';e.textContent=c===' '?'\u00a0':c;e.style.setProperty('--i',i);
+    e.style.color='rgb('+a.map(function(v,n){return Math.round(v+(b[n]-v)*k)}).join(',')+')';h.appendChild(e)});
+  var it=document.getElementById('intro'),done=false;
+  function end(){if(done)return;done=true;it.classList.add('out');setTimeout(function(){it.remove()},1000);res()}
+  it.onclick=end;setTimeout(end,2300);
+});
+</script>
+<div class="app">
+  <div class="win">
+    <div class="bar"><span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span><b style="font:italic 500 clamp(15px,1.8vw,19px)/1 'Cormorant Garamond',Georgia,serif;letter-spacing:.14em;color:#e9dfe6">LANGUAGE OF LOVE</b><button id="re" type="button">↻ replay</button></div>
+    <div id="stage">
+      <div class="glow" id="glow"></div><div class="vig"></div>
+      <div class="hud"><small>sentences</small><strong id="cs">0</strong><em>/ 22,186</em><small>languages</small><strong id="cl">0</strong><em id="tl"></em></div>
+      <div class="quote" id="q">Love has no language,<br>yet every language knows how to express it.</div>
+    </div>
+    <div class="pills"><div class="prog" id="pg"></div><span id="p0"><i></i>bud</span><span id="p1"><i></i>stem</span><span id="p2"><i></i>bloom</span><span id="p3"><i></i>quote</span><span class="t" id="tm">00:00</span></div>
+  </div>
+  <div class="side">
+    <h1>pov: I wrote “I love you” 22,186 times…<br>in <span id="nl"></span> languages</h1>
+    <div class="code">
+      <div class="tabs"><div class="a" data-t="0">languageData.json</div><div data-t="1">petalCoordinates.js</div><div data-t="2">wordShaders.js</div></div>
+      <pre id="code"></pre>
+      <div class="st"><span><i>●</i> live</span><span>JSON</span><span>UTF-8</span><span id="pos">Ln 1, Col 1</span></div>
+    </div>
+    
+    
+    <div class="me">
+      <strong>PARMAR HETVIK</strong>
+      <a href="https://www.instagram.com/web.developer.2002" target="_blank" rel="noopener"><small>instagram</small>@web.developer.2002</a>
+      <a href="https://hetvik-parmar-web.netlify.app" target="_blank" rel="noopener"><small>website</small>hetvik-parmar-web.netlify.app</a>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+const LANG=`English|I love you;Spanish|Te quiero;French|Je t’aime;German|Ich liebe dich;Italian|Ti amo;Portuguese|Eu te amo;Russian|Я тебя люблю;Ukrainian|Я тебе кохаю;Polish|Kocham cię;Dutch|Ik hou van jou;Swedish|Jag älskar dig;Norwegian|Jeg elsker deg;Danish|Jeg elsker dig;Finnish|Minä rakastan sinua;Greek|Σ’ αγαπώ;Turkish|Seni seviyorum;Arabic|أحبك;Hebrew|אני אוהב אותך;Persian|دوستت دارم;Hindi|मैं तुमसे प्यार करता हूँ;Bengali|আমি তোমাকে ভালোবাসি;Gujarati|હું તને પ્રેમ કરું છું;Punjabi|ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ;Marathi|मी तुझ्यावर प्रेम करतो;Tamil|நான் உன்னை காதலிக்கிறேன்;Telugu|నేను నిన్ను ప్రేమిస్తున్నాను;Kannada|ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ;Malayalam|ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു;Urdu|مجھے تم سے محبت ہے;Nepali|म तिमीलाई माया गर्छु;Sinhala|මම ඔබට ආදරෙයි;Thai|ฉันรักเธอ;Vietnamese|Anh yêu em;Khmer|ខ្ញុំស្រលាញ់អ្នក;Indonesian|Aku cinta kamu;Malay|Saya cinta padamu;Filipino|Mahal kita;Chinese|我爱你;Japanese|愛してる;Korean|사랑해요;Mongolian|Би чамд хайртай;Swahili|Nakupenda;Yoruba|Mo nífẹ̀ẹ́ rẹ;Igbo|A hụrụ m gị n’anya;Hausa|Ina son ka;Zulu|Ngiyakuthanda;Amharic|እወድሻለሁ;Maori|Aroha au ki a koe;Hawaiian|Aloha au iā ʻoe;Samoan|Ou te alofa ia te oe;Irish|Tá grá agam duit;Welsh|Rwy’n dy garu di;Czech|Miluji tě;Hungarian|Szeretlek;Romanian|Te iubesc;Armenian|Ես քեզ սիրում եմ;Georgian|მიყვარხარ;Esperanto|Mi amas vin;Catalan|T’estimo;Croatian|Volim te;Serbian|Volim te;Slovak|Ľúbim ťa;Slovenian|Ljubim te;Bulgarian|Обичам те;Macedonian|Те сакам;Albanian|Të dua;Lithuanian|Aš tave myliu;Latvian|Es tevi mīlu;Estonian|Ma armastan sind;Icelandic|Ég elska þig;Basque|Maite zaitut;Galician|Quérote;Belarusian|Я цябе кахаю;Afrikaans|Ek het jou lief;Yiddish|איך האב דיך ליב;Pashto|زه تا سره مینه کوم;Kurdish|Ez te hez dikim;Uzbek|Seni sevaman;Kazakh|Мен сені сүйемін;Azerbaijani|Mən səni sevirəm;Burmese|ချစ်တယ်;Lao|ຂ້ອຍຮັກເຈົ້າ;Odia|ମୁଁ ତୁମକୁ ଭଲ ପାଏ;Assamese|মই তোমাক ভাল পাওঁ;Sindhi|مان توسان پيار ڪريان ٿو;Somali|Waan ku jecelahay;Xhosa|Ndiyakuthanda;Malagasy|Tiako ianao;Kinyarwanda|Ndagukunda;Shona|Ndinokuda;Chichewa|Ndimakukonda;Cebuano|Gihigugma tika;Tongan|‘Oku ou ‘ofa atu;Fijian|Au domoni iko;Haitian Creole|Mwen renmen ou;Quechua|Munakuyki;Guarani|Rohayhu;Tatar|Мин сине яратам;Kyrgyz|Мен сени сүйөм;Tajik|Ман туро дӯст медорам;Turkmen|Men seni söýýärin;Tibetan|ང་ཁྱེད་ལ་བརྩེ་གི་ཡོད;Uyghur|مەن سېنى ياخشى كۆرىمەن;Sanskrit|अहं त्वां स्निह्यामि;Maltese|Inħobbok;Luxembourgish|Ech hunn dech gär;Scottish Gaelic|Tha gaol agam ort;Frisian|Ik hâld fan dy;Latin|Te amo;Javanese|Aku tresna sampeyan;Sundanese|Abdi bogoh ka anjeun;Hmong|Kuv hlub koj;Dhivehi|އަހަރެން ކަލޭ ލޯބިވޭ;Wolof|Dama la bëgg;Lingala|Nalingi yo;Twi|Me dɔ wo;Bambara|N b’i fè`.split(';').map(s=>s.split('|'));
+const NL=LANG.length,N=22186,PET=16186,STEM=2400;
+const $=id=>document.getElementById(id),clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),sm=x=>{x=clamp(x);return x*x*(3-2*x)};
+$('nl').textContent=NL;$('tl').textContent='/ '+NL;
+let seed=7;const R=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+
+const stage=$('stage');
+const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
+let dpr=Math.min(window.devicePixelRatio||1,2);renderer.setPixelRatio(dpr);renderer.setClearColor(0x050507,1);
+stage.insertBefore(renderer.domElement,stage.firstChild);
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(40,1,.1,60);
+
+/* ---- petalCoordinates: parametric rose (golden-angle petals) ---- */
+const P=34,PROF={};
+function prof(j,o){const key=j*2+o;if(PROF[key])return PROF[key];const t=j/(P-1),L=.95+.5*t,n=24;
+  const th0=(.3+.25*t)*(1-o)+o*(.1+.85*t),th1=-.45*(1-o)+o*(-.25+2.6*t);
+  const r=[0],y=[0];for(let i=0;i<n;i++){const th=th0+(th1-th0)*Math.pow((i+.5)/n,1.6);r.push(r[i]+Math.sin(th)*L/n);y.push(y[i]+Math.cos(th)*L/n)}
+  return PROF[key]={r,y,n}}
+function petal(j,s,v,o){
+  const t=j/(P-1),a=j*2.39996,p=prof(j,o),f=s*p.n,i=Math.min(p.n-1,f|0),k=f-i;
+  let R=p.r[i]+(p.r[i+1]-p.r[i])*k+.05+.18*t*(.3+o),Y=p.y[i]+(p.y[i+1]-p.y[i])*k;
+  const q=clamp(s/.4),d=(1.0-.25*t)*q*q*(3-2*q)*(1-.15*s*s*s),az=a+v*d,rim=s*s*s;
+  R+=.07*rim*Math.sin(az*7+j)*o;Y+=.11*rim*Math.sin(az*5+j*2)*o+.05*rim*Math.sin(az*11+j*3)*o-.12*v*v*s*o;
+  return [R*Math.cos(az),Y,R*Math.sin(az)];
+}
+const stemX=h=>.22*Math.sin(h*3);
+
+/* ---- build instance data ---- */
+const aStart=new Float32Array(N*3),aTarget=new Float32Array(N*3),aClosed=new Float32Array(N*3),aColor=new Float32Array(N*3),aData=new Float32Array(N*4),aSwirl=new Float32Array(N),aTan=new Float32Array(N*3);
+const deep=new THREE.Color('#b0123c'),pink=new THREE.Color('#ff86c0'),mint=new THREE.Color('#6dffb4'),white=new THREE.Color('#ffe6f1'),tmp=new THREE.Color();
+function put(i,tg,cl,col,delay,bd,size,tn){
+  if(tn){const m=Math.hypot(tn[0],tn[1],tn[2])||1;aTan.set([tn[0]/m,tn[1]/m,tn[2]/m],i*3)}
+  aTarget.set(tg,i*3);aClosed.set(cl,i*3);
+  aStart.set([(R()<.5?-1:1)*(4+R()*6),(R()-.5)*7,(R()-.5)*6],i*3);
+  aColor.set([col.r,col.g,col.b],i*3);
+  aData.set([i%NL,delay,bd,size],i*4);
+  if(i<PET&&i%45===0)aSwirl[i]=1;
+}
+for(let i=0;i<N;i++){
+  if(i<PET){
+    const j=Math.min(P-1,Math.floor(Math.sqrt(R())*P)),t=j/(P-1),u=.04+Math.sqrt(R())*.96,v=R()*2-1;
+    tmp.copy(deep).lerp(pink,clamp(u*.7+t*.3+R()*.15)).lerp(white,.3*u*u*u*u);
+    const A=petal(j,u,v,1),B=R()<.3?petal(j,Math.min(1,u+.03),v,1):petal(j,u,v+.05,1);
+    put(i,A,petal(j,u,v,0),tmp,R()*.5,(1-t)*.4,.1+R()*.08,[B[0]-A[0],B[1]-A[1],B[2]-A[2]]);
+  }else if(i<PET+STEM){
+    const h=R(),y=-2.4+2.5*h,g=R()*6.283,r=.04*(1.2-h*.4);
+    const p=[stemX(h)+r*Math.cos(g),y,r*Math.sin(g)];
+    put(i,p,p,mint,.12+h*.38,0,.07+R()*.045,[0,1,0]);
+  }else{
+    const k=i-PET-STEM,L=k%3,h=[.3,.58,.8][L],aL=[.5,3.5,5.6][L],len=[1.15,1.05,.8][L],u=R(),v=(R()<.18?.06:1)*(R()*2-1);
+    const w=Math.sin(Math.PI*u)*.25*v,y0=-2.4+2.5*h;
+    const p=[stemX(h)+Math.cos(aL)*u*len-Math.sin(aL)*w,y0+len*(.45*u-.5*u*u),Math.sin(aL)*u*len+Math.cos(aL)*w];
+    tmp.copy(mint).lerp(new THREE.Color('#c8ffe3'),R()*.4);
+    put(i,p,p,tmp,.3+h*.3,0,.08+R()*.05,[Math.cos(aL),.45-u,Math.sin(aL)]);
+  }
+}
+
+/* ---- wordShaders: one InstancedMesh, all motion on the GPU ---- */
+const geo=new THREE.InstancedBufferGeometry().copy(new THREE.PlaneGeometry(1,1));geo.instanceCount=N;
+[['aStart',aStart,3],['aTarget',aTarget,3],['aClosed',aClosed,3],['aColor',aColor,3],['aData',aData,4],['aSwirl',aSwirl,1],['aTan',aTan,3]].forEach(([n,a,s])=>geo.setAttribute(n,new THREE.InstancedBufferAttribute(a,s)));
+const U2={uTime:{value:0},uIn:{value:1},uBloom:{value:1},uSwirl:{value:0},uFade:{value:0},uMap:{value:null}};
+const U={uTime:{value:0},uIn:{value:0},uBloom:{value:0},uSwirl:{value:0},uFade:{value:1},uMap:{value:null}};
+const mat=new THREE.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending,
+vertexShader:`attribute vec3 aStart,aTarget,aClosed,aColor,aTan;attribute vec4 aData;attribute float aSwirl;
+uniform float uTime,uIn,uBloom,uSwirl,uFade;varying vec2 vUv;varying vec3 vCol;varying float vA;
+void main(){
+ float e=clamp((uIn-aData.y)/.4,0.,1.);e=1.-pow(1.-e,3.);
+ float be=clamp((uBloom-aData.z)/.6,0.,1.);be=be*be*(3.-2.*be);
+ vec3 tg=mix(aClosed,aTarget,be);
+ vec3 pos=mix(aStart,tg,e);
+ float hs=fract(sin(dot(aTarget,vec3(12.9898,78.233,37.719)))*43758.5453);
+ pos+=.012*vec3(sin(uTime*1.3+hs*40.),cos(uTime*1.1+hs*30.),sin(uTime*.9+hs*20.))*e+ .5*(1.-e)*vec3(0.,sin(uTime*2.+hs*9.)*.2,0.);
+ float sw=uSwirl*aSwirl;
+ float an=hs*6.283+uTime*.6;
+ vec3 sp=vec3(cos(an)*(.6+hs*1.3),-2.+fract(hs*7.+uTime*.07)*2.2,sin(an)*(.6+hs*1.3));
+ pos=mix(pos,sp,sw);
+ float s=aData.w*(1.+sw*9.);
+ float stretch=1.+(1.-e)*7.;
+ vec4 mv=modelViewMatrix*vec4(pos,1.);
+ vec2 c=position.xy*vec2(s*stretch,s*.25);
+ vec2 tv=(modelViewMatrix*vec4(aTan,0.)).xy;float rot=length(aTan)>.001?atan(tv.y,tv.x)+(hs-.5)*.7:(hs-.5)*1.4;rot=mix(0.,rot,e);float cr=cos(rot),sr=sin(rot);
+ c=vec2(c.x*cr-c.y*sr,c.x*sr+c.y*cr);
+ mv.xy+=c;gl_Position=projectionMatrix*mv;
+ float idx=aData.x;float col=mod(idx,4.),row=floor(idx/4.);
+ vUv=vec2((col+uv.x)/4.,1.-(row+1.-uv.y)/32.);
+ vCol=mix(aColor,vec3(.55,1.,.75),sw);
+ vA=(.19+.6*sw)*smoothstep(0.,.1,e)*(.55+.45*e)*uFade;
+}`,
+fragmentShader:`uniform sampler2D uMap;varying vec2 vUv;varying vec3 vCol;varying float vA;
+void main(){float a=texture2D(uMap,vUv).a;if(a<.03)discard;gl_FragColor=vec4(vCol*.95,a*vA);}`});
+const mesh=new THREE.Mesh(geo,mat);mesh.frustumCulled=false;mesh.scale.set(.92,1,.92);scene.add(mesh);
+/* big readable words the camera flies through (the reel's close-up) */
+const BW=170,bP=new Float32Array(BW*3),bC=new Float32Array(BW*3),bD=new Float32Array(BW*4),bZ=new Float32Array(BW);
+for(let i=0;i<BW;i++){const a=i*2.39996,r=1.5+R()*1.7;bP.set([Math.cos(a)*r,-1.9+R()*4,Math.sin(a)*r],i*3);
+  const g=R();tmp.copy(g<.6?mint:g<.85?white:pink);bC.set([tmp.r,tmp.g,tmp.b],i*3);bD.set([(i*7)%NL,0,0,.4+R()*.5],i*4)}
+const geo2=new THREE.InstancedBufferGeometry().copy(new THREE.PlaneGeometry(1,1));geo2.instanceCount=BW;
+[['aStart',bP,3],['aTarget',bP,3],['aClosed',bP,3],['aColor',bC,3],['aData',bD,4],['aSwirl',bZ,1],['aTan',new Float32Array(BW*3),3]].forEach(([n,a,z])=>geo2.setAttribute(n,new THREE.InstancedBufferAttribute(a,z)));
+const mesh2=new THREE.Mesh(geo2,new THREE.ShaderMaterial({uniforms:U2,transparent:true,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending,vertexShader:mat.vertexShader,fragmentShader:mat.fragmentShader}));
+mesh2.frustumCulled=false;scene.add(mesh2);
+
+/* stars */
+const sp=new Float32Array(900);for(let i=0;i<300;i++){const r=6+R()*6,a=R()*6.283,b=Math.acos(2*R()-1);sp.set([r*Math.sin(b)*Math.cos(a),r*Math.cos(b),r*Math.sin(b)*Math.sin(a)],i*3)}
+const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(sp,3));
+const sm_=new THREE.PointsMaterial({size:.035,color:0xffd9ea,transparent:true,opacity:0,depthWrite:false});scene.add(new THREE.Points(sg,sm_));
+
+/* atlas of all languages */
+function buildAtlas(){
+  const c=document.createElement('canvas');c.width=2048;c.height=4096;const x=c.getContext('2d');
+  x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';
+  const F=s=>`600 ${s}px "Cormorant Garamond",Georgia,"Noto Sans",serif`;
+  LANG.forEach((l,i)=>{let s=64;x.font=F(s);const w=x.measureText(l[1]).width;if(w>470){s=Math.floor(s*470/w);x.font=F(s)}x.fillText(l[1],(i%4)*512+256,Math.floor(i/4)*128+64)});
+  const t=new THREE.CanvasTexture(c);t.anisotropy=renderer.capabilities.getMaxAnisotropy();U.uMap.value=U2.uMap.value=t;
+}
+
+/* camera path: [time, radius, height, lookY] */
+const K=[[0,5,.2,-.2],[6,4.6,0,-.3],[7.4,2.4,-1.2,-1.5],[10,2.2,-1,-1.4],[12.4,1.7,.5,.2],[14.5,3.0,1.6,.4],[18,3.3,1.2,.3],[21,5.0,1.1,-.5],[25,5.8,.8,-.7]];
+function camAt(T){let i=0;while(i<K.length-2&&T>K[i+1][0])i++;const a=K[i],b=K[i+1],k=sm((T-a[0])/(b[0]-a[0]));return[1,2,3].map(n=>a[n]+(b[n]-a[n])*k)}
+const cur=new THREE.Vector3(0,.3,5.8);let curLook=.1;
+
+/* HUD */
+const code=$('code'),pills=[0,1,2,3].map(i=>$('p'+i));
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const line=(i,l)=>`<div><span class="ln">${i+2}</span>{ <span class="k">"lang"</span>: <span class="s">"${esc(l[0])}"</span>, <span class="k">"text"</span>: <span class="s">"${esc(l[1])}"</span> }${i<NL-1?',':''}</div>`;
+let lastKey='',tab=0;
+const SN=['',`<div><span class="c">// petalCoordinates.js</span></div><div><span class="k">const</span> PETALS = <span class="s">34</span>; <span class="c">// golden-angle rose</span></div><div><span class="k">const</span> ANGLE = <span class="s">2.39996</span>; <span class="c">// 137.5°</span></div><div>petal(j, s, v, open) → [x, y, z]</div><div><span class="c">// open=0 bud · open=1 full bloom</span></div><div><span class="c">// 16,186 words make the petals</span></div><div><span class="c">// 2,400 the stem · 3,600 the leaves</span></div>`,`<div><span class="c">// wordShaders.js</span></div><div><span class="k">attribute</span> vec3 aStart, aTarget, aClosed;</div><div><span class="k">uniform</span> float uIn, uBloom, uSwirl;</div><div>pos = mix(aStart, aTarget, ease(uIn));</div><div>pos = mix(aClosed, pos, bloom(uBloom));</div><div><span class="c">// 1 InstancedMesh · 1 draw call</span></div><div><span class="c">// + bloom glow, blur passes on the GPU</span></div>`];
+document.querySelectorAll('.tabs div[data-t]').forEach(d=>d.onclick=()=>{tab=+d.dataset.t;document.querySelectorAll('.tabs div').forEach(x=>x.classList.toggle('a',x===d));if(tab)code.innerHTML=SN[tab];else lastKey=''});
+function hud(T,p){
+  const n=Math.floor(p*NL),part=p*NL-n;
+  $('cs').textContent=Math.floor(N*p).toLocaleString('en-US');$('cl').textContent=Math.min(NL,n+(p>0?1:0));
+  const typed=p>=1?'':Math.floor(part*28);const key=n+'|'+typed+'|'+(p>=1);
+  if(!tab&&key!==lastKey){lastKey=key;let h='<div><span class="ln">1</span>[</div>';
+    const from=Math.max(0,n-6);for(let i=from;i<Math.min(n,NL);i++)h+=line(i,LANG[i]);
+    if(p<1&&n<NL)h+=`<div><span class="ln">${n+2}</span>{ <span class="k">"lang"</span>: <span class="s">"${esc((LANG[n][0]+'", "text": "'+LANG[n][1]).slice(0,typed))}</span><span class="caret"></span></div>`;
+    else h+=`<div><span class="ln">${NL+2}</span>]</div><div><span class="ln">${NL+4}</span><span class="c">// ${NL} languages → 22,186 sentences → one flower</span><span class="caret"></span></div>`;
+    code.innerHTML=h}
+  const st=T<6.5?0:T<10.5?1:T<18?2:3;pills.forEach((e,i)=>e.classList.toggle('on',i<=st));
+  const s=Math.floor(Math.min(T,25));$('tm').textContent='00:'+String(s).padStart(2,'0');
+  $('pg').style.width=Math.min(T/25,1)*100+'%';
+  $('pos')&&($('pos').textContent='Ln '+(n+2)+', Col '+((typed||1)));$('glow').style.opacity=sm((T-10)/6)*.3;
+  const q=$('q'),qa=sm((T-18.5)/2);q.style.opacity=qa;q.style.transform=`translateY(${(1-qa)*10}px)`;
+}
+
+/* bloom: scene -> blur chain -> additive composite */
+let rtS,rtA,rtB;
+const qCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1),qScene=new THREE.Scene(),qV='varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}';
+const blur=new THREE.ShaderMaterial({uniforms:{t:{value:null},d:{value:new THREE.Vector2()}},vertexShader:qV,depthTest:false,depthWrite:false,fragmentShader:'uniform sampler2D t;uniform vec2 d;varying vec2 v;void main(){vec4 c=texture2D(t,v)*.227;c+=(texture2D(t,v+d*1.38)+texture2D(t,v-d*1.38))*.316;c+=(texture2D(t,v+d*3.23)+texture2D(t,v-d*3.23))*.07;gl_FragColor=c;}'});
+const comp=new THREE.ShaderMaterial({uniforms:{a:{value:null},b:{value:null},k:{value:.55}},vertexShader:qV,depthTest:false,depthWrite:false,fragmentShader:'uniform sampler2D a,b;uniform float k;varying vec2 v;void main(){gl_FragColor=vec4(texture2D(a,v).rgb+texture2D(b,v).rgb*k,1.);}'});
+const qMesh=new THREE.Mesh(new THREE.PlaneGeometry(2,2),blur);qMesh.frustumCulled=false;qScene.add(qMesh);
+function mkRT(w,h){const pw=Math.max(4,Math.floor(w*dpr)),ph=Math.max(4,Math.floor(h*dpr)),o={minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat};
+  [rtS,rtA,rtB].forEach(r=>r&&r.dispose());rtS=THREE.WebGLMultisampleRenderTarget?new THREE.WebGLMultisampleRenderTarget(pw,ph,o):new THREE.WebGLRenderTarget(pw,ph,o);rtA=new THREE.WebGLRenderTarget(pw>>1,ph>>1,o);rtB=new THREE.WebGLRenderTarget(pw>>1,ph>>1,o)}
+function pass(m,src,dst,dx,dy){m.uniforms.t&&(m.uniforms.t.value=src);if(m===blur)blur.uniforms.d.value.set(dx,dy);qMesh.material=m;renderer.setRenderTarget(dst);renderer.render(qScene,qCam)}
+function draw(){
+  if(!rtS){renderer.render(scene,camera);return}
+  renderer.setRenderTarget(rtS);renderer.render(scene,camera);
+  const w=rtA.width,h=rtA.height;
+  pass(blur,rtS.texture,rtA,1/w,0);pass(blur,rtA.texture,rtB,0,1/h);
+  pass(blur,rtB.texture,rtA,2.4/w,0);pass(blur,rtA.texture,rtB,0,2.4/h);
+  comp.uniforms.a.value=rtS.texture;comp.uniforms.b.value=rtB.texture;
+  qMesh.material=comp;renderer.setRenderTarget(null);renderer.render(qScene,qCam);
+}
+/* loop */
+const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+let t0=performance.now(),last=t0,slow=0,snap=true;
+function size(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();try{mkRT(w,h)}catch(e){rtS=null}}
+window.addEventListener('resize',size);
+$('re').onclick=()=>{t0=performance.now();snap=true;lastKey=''};
+function tick(now){
+  requestAnimationFrame(tick);
+  const dt=Math.min((now-last)/1000,.1);last=now;
+  if(dt>.024){if(++slow>90&&dpr>1){dpr=1;renderer.setPixelRatio(1);size();slow=0}}else slow=Math.max(0,slow-1);
+  const T=reduce?24:(now-t0)/1000;
+  U.uTime.value=U2.uTime.value=T;U2.uFade.value=sm((T-9.8)/1.4)*(1-sm((T-15.2)/2))*1.5;U.uIn.value=clamp(T/6.5);U.uBloom.value=sm((T-9.5)/8.5);
+  U.uSwirl.value=sm((T-6)/1.2)*(1-sm((T-10)/1.3));
+  sm_.opacity=.2+.6*sm((T-10)/6);
+  const c=camAt(T),x=Math.max(0,T-14),ang=T<14?.35*Math.sin(T*.22):.55*x*sm(x/3)+(T>14?.35*Math.sin(14*.22)*0:0);
+  const asp=camera.aspect,rr=c[0]*(asp<.8?1.18:1);
+  const tgt=new THREE.Vector3(Math.sin(ang)*rr,c[1],Math.cos(ang)*rr);
+  if(snap){cur.copy(tgt);curLook=c[2];snap=false}else{const k=1-Math.exp(-dt*8);cur.lerp(tgt,k);curLook+=(c[2]-curLook)*k}
+  camera.position.copy(cur);camera.lookAt(0,curLook,0);
+  hud(T,sm(T/8));
+  draw();
+}
+size();
+const go=()=>{buildAtlas();requestAnimationFrame(n=>{t0=n;last=n;tick(n)})};
+Promise.all([window.__intro,Promise.race([document.fonts?document.fonts.load('600 40px "Cormorant Garamond"'):0,new Promise(r=>setTimeout(r,1500))]).catch(()=>{})]).then(go);
+})();
+</script>
+</body>
+</html>
